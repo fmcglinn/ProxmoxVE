@@ -40,12 +40,15 @@ EOF
   fi
 
   if check_for_gh_release "invoiceshelf" "InvoiceShelf/InvoiceShelf"; then
+    NODE_VERSION="24" NODE_MODULE="corepack,pnpm" setup_nodejs
+
     msg_info "Stopping Services"
     systemctl stop caddy
     msg_ok "Stopped Services"
 
     create_backup /opt/invoiceshelf/.env
 
+    PHP_VERSION="8.4" PHP_FPM="YES" PHP_MODULE="bcmath,gd,intl,xml,zip,pdo_pgsql,mbstring,curl,exif" setup_php
     CLEAN_INSTALL=1 CLEAN_INSTALL_KEEP="storage" fetch_and_deploy_gh_release "invoiceshelf" "InvoiceShelf/InvoiceShelf" "tarball"
 
     restore_backup

@@ -17,7 +17,7 @@ msg_info "Installing Dependencies"
 $STD apt install -y nginx
 msg_ok "Installed Dependencies"
 
-PHP_VERSION="8.4" PHP_FPM="YES" setup_php
+PHP_VERSION="8.5" PHP_FPM="YES" setup_php
 
 fetch_and_deploy_gh_release "poznote" "timothepoznanski/poznote" "tarball"
 
@@ -101,6 +101,7 @@ server {
 
     location ~ \.php$ {
         include fastcgi_params;
+        fastcgi_param HTTP_HOST \$http_host;
         fastcgi_pass unix:${PHP_SOCK};
         fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;
         fastcgi_param DOCUMENT_ROOT \$document_root;

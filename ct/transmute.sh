@@ -37,6 +37,8 @@ function update_script() {
   fetch_and_deploy_gh_release "pandoc" "jgm/pandoc" "binary" "latest" "" "pandoc-*-$(arch_resolve).deb"
 
   if check_for_gh_release "transmute" "transmute-app/transmute"; then
+    NODE_VERSION="25" setup_nodejs
+
     msg_info "Stopping Service"
     systemctl stop transmute
     msg_ok "Stopped Service"
@@ -47,9 +49,10 @@ function update_script() {
 
     restore_backup
 
+    PYTHON_VERSION="3.13" setup_uv
     msg_info "Updating Python Dependencies"
     cd /opt/transmute
-    $STD uv venv --clear /opt/transmute/.venv
+    $STD uv venv --python 3.13 --clear /opt/transmute/.venv
     $STD uv pip install --python /opt/transmute/.venv/bin/python -r requirements.txt
     msg_ok "Updated Python Dependencies"
 
