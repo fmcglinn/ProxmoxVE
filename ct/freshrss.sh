@@ -37,7 +37,12 @@ function update_script() {
     msg_ok "Fixed wrong permissions"
   fi
 
+  if ! php -r 'exit((extension_loaded("intl") && extension_loaded("xml")) ? 0 : 1);' 2>/dev/null; then
+    PHP_VERSION="8.4" PHP_APACHE="YES" PHP_MODULE="xml,intl" setup_php
+  fi
+
   if check_for_gh_release "freshrss" "FreshRSS/FreshRSS"; then
+    PHP_VERSION="8.4" PHP_APACHE="YES" PHP_MODULE="xml,intl" setup_php
     msg_info "Stopping Apache2"
     systemctl stop apache2
     msg_ok "Stopped Apache2"

@@ -32,6 +32,8 @@ function update_script() {
   fi
 
   if check_for_gh_release "suggestarr" "giuseppe99barchetta/SuggestArr"; then
+    NODE_VERSION="22" setup_nodejs
+
     msg_info "Stopping Service"
     systemctl stop suggestarr
     msg_ok "Stopped Service"
@@ -60,7 +62,7 @@ function update_script() {
 
     msg_info "Updating Python Environment"
     cd /opt/suggestarr
-    $STD uv venv --python 3.12 /opt/suggestarr/.venv
+    $STD uv venv --python 3.13 /opt/suggestarr/.venv
     $STD uv pip install --python /opt/suggestarr/.venv -r /opt/suggestarr/api_service/requirements.txt
     msg_ok "Updated Python Environment"
 
