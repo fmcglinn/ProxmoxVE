@@ -46,8 +46,14 @@ EOF
     systemctl daemon-reload
   fi
 
-  $STD npm install -g n8n@latest
-  systemctl restart n8n
+  # n8n-nodes-base 2.46.0 pins both @napi-rs/canvas musl binaries as hard
+  # dependencies, which no os/cpu/libc combination can satisfy. Drop --force
+  # once upstream makes them optional again.
+  # prevent excessive ram use by clearing cache
+  systemctl stop n8n
+  $STD npm cache clean --force
+  $STD npm install -g n8n@latest --force
+  systemctl start n8n
   msg_ok "Updated n8n"
   msg_ok "Updated successfully!"
   exit
