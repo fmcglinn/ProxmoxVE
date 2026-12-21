@@ -4,7 +4,7 @@ source "$_cs_boot" 2>/dev/null || source <(curl -fsSL "${COMMUNITY_SCRIPTS_CORE_
 # Copyright (c) 2021-2026 community-scripts ORG
 # Author: MickLesk (CanbiZ)
 # License: MIT | https://github.com/community-scripts/ProxmoxVE/raw/main/LICENSE
-# Source: https://snapotter.com
+# Source: https://snapotter.com | Github: https://github.com/snapotter-hq/SnapOtter
 
 APP="SnapOtter"
 var_tags="${var_tags:-media;image}"
@@ -37,6 +37,8 @@ function update_script() {
   check_for_gh_release "snapotter" "snapotter-hq/SnapOtter" && UPDATE_AVAILABLE=true
 
   if [[ "$NEEDS_V2_MIGRATION" == true || "$UPDATE_AVAILABLE" == true ]]; then
+    NODE_VERSION="22" NODE_MODULE="pnpm" setup_nodejs
+
     msg_info "Stopping Service"
     systemctl stop snapotter
     msg_ok "Stopped Service"

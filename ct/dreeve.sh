@@ -4,7 +4,7 @@ source "$_cs_boot" 2>/dev/null || source <(curl -fsSL "${COMMUNITY_SCRIPTS_CORE_
 # Copyright (c) 2021-2026 community-scripts ORG
 # Author: MickLesk (CanbiZ)
 # License: MIT | https://github.com/community-scripts/ProxmoxVE/raw/main/LICENSE
-# Source: https://github.com/dreeveapp/dreeve
+# Source: https://dreeve.app/ | Github: https://github.com/dreeveapp/dreeve
 
 APP="Dreeve"
 var_tags="${var_tags:-fitness;dashboard}"
@@ -29,6 +29,18 @@ function update_script() {
   if [[ ! -d /opt/dreeve ]]; then
     msg_error "No ${APP} Installation Found!"
     exit
+  fi
+
+  if check_for_gh_release "frankenphp" "php/frankenphp"; then
+    msg_info "Stopping Service"
+    systemctl stop dreeve
+    msg_ok "Stopped Service"
+
+    fetch_and_deploy_gh_release "frankenphp" "php/frankenphp" "singlefile" "latest" "/opt/frankenphp" "frankenphp-linux-$(arch_resolve x86_64 aarch64)-gnu"
+
+    msg_info "Starting Service"
+    systemctl start dreeve
+    msg_ok "Started Service"
   fi
 
   if check_for_gh_release "dreeve" "dreeveapp/dreeve"; then

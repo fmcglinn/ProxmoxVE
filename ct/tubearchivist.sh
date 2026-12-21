@@ -4,7 +4,7 @@ source "$_cs_boot" 2>/dev/null || source <(curl -fsSL "${COMMUNITY_SCRIPTS_CORE_
 # Copyright (c) 2021-2026 community-scripts ORG
 # Author: MickLesk (CanbiZ)
 # License: MIT | https://github.com/community-scripts/ProxmoxVE/raw/main/LICENSE
-# Source: https://github.com/tubearchivist/tubearchivist
+# Source: https://www.tubearchivist.com/ | Github: https://github.com/tubearchivist/tubearchivist
 
 APP="Tube Archivist"
 var_tags="${var_tags:-media;youtube;archiving}"
@@ -32,6 +32,8 @@ function update_script() {
   fi
 
   if [[ ! -f /etc/systemd/system/bgutil-provider.service ]]; then
+    NODE_VERSION="26" setup_nodejs
+
     msg_info "Adding BgUtil POT Provider"
     ensure_dependencies ffmpeg libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev pkg-config
     fetch_and_deploy_gh_release "bgutil-ytdlp-pot-provider" "Brainicism/bgutil-ytdlp-pot-provider" "tarball"
@@ -58,6 +60,8 @@ EOF
   fi
 
   if check_for_gh_release "tubearchivist" "tubearchivist/tubearchivist"; then
+    NODE_VERSION="26" setup_nodejs
+
     msg_info "Stopping Services"
     systemctl stop bgutil-provider tubearchivist tubearchivist-celery tubearchivist-beat
     msg_ok "Stopped Services"
@@ -114,8 +118,8 @@ RUNEOF
     cp -r /opt/tubearchivist/frontend/dist/* /opt/tubearchivist/backend/static/
     cp /opt/tubearchivist/docker_assets/backend_start.py /opt/tubearchivist/backend/
     rm -rf /opt/tubearchivist/.venv
-    $STD uv venv /opt/tubearchivist/.venv --python 3.13
-    $STD uv pip install --python /opt/tubearchivist/.venv/bin/python -r /opt/tubearchivist/backend/requirements.txt
+    $STD uv venv /opt/tubearchivist/.venv --python 3.14
+    $STD uv pip install --python /opt/tubearchivist/.venv/bin/python -r /opt/tubearchivist/backend/requirements.txt packaging
     if [[ -f /opt/tubearchivist/backend/requirements.plugins.txt ]]; then
       mkdir -p /opt/yt_plugins/bgutil
       $STD uv pip install --python /opt/tubearchivist/.venv/bin/python --target /opt/yt_plugins/bgutil -r /opt/tubearchivist/backend/requirements.plugins.txt

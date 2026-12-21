@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 
-# Copyright (c) 2021-2026 community-scripts ORG
+# Copyright (c) 2021-2026 tteck | community-scripts ORG
 # Author: tteck (tteckster) | MickLesk (CanbiZ) | thost96
 # License: MIT | https://github.com/community-scripts/ProxmoxVE/raw/main/LICENSE
 
 header_info() {
-  clear
+  clear 2>/dev/null || printf '\033[H\033[2J\033[3J'
   cat <<"EOF"
     ____  ____ _____    ____             __     ____           __        ____
    / __ \/ __ ) ___/   / __ \____  _____/ /_   /  _/___  _____/ /_____ _/ / /
@@ -73,11 +73,16 @@ component_exists_in_sources() {
 }
 
 require_whiptail() {
-  if ! command -v whiptail >/dev/null 2>&1; then
-    msg_error "Missing dependency: whiptail"
-    echo -e "Install it first (e.g. apt update && apt install -y whiptail), then re-run this script."
-    exit 127
+  command -v whiptail >/dev/null 2>&1 && return 0
+  msg_info "Installing whiptail"
+  apt-get update >/dev/null 2>&1 || true
+  if apt-get install -y whiptail >/dev/null 2>&1; then
+    msg_ok "Installed whiptail"
+    return 0
   fi
+  msg_error "Missing dependency: whiptail"
+  echo -e "apt could not install it. Make sure the Debian repositories are configured, then re-run this script."
+  exit 127
 }
 
 # ---- main ----
@@ -89,7 +94,7 @@ main() {
     case $yn in
     [Yy]*) break ;;
     [Nn]*)
-      clear
+      clear 2>/dev/null || printf '\033[H\033[2J\033[3J'
       exit
       ;;
     *) echo "Please answer yes or no." ;;
